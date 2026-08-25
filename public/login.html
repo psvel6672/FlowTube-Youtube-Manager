@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Sign In - FlowTube</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: "#ef4444",
+              600: "#dc2626",
+              700: "#b91c1c",
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+  <!-- ==========================================
+       PAGE
+  =========================================== -->
+
+  <main class="min-h-screen flex items-center justify-center px-5 py-10">
+
+    <!-- ==========================================
+         LOGIN CARD
+    =========================================== -->
+
+    <div class="w-full max-w-md">
+
+      <!-- Brand -->
+      <div class="flex flex-col items-center mb-8">
+
+        <div
+          class="w-12 h-12 rounded-2xl bg-red-600
+                 flex items-center justify-center
+                 shadow-lg shadow-red-600/20"
+        >
+          <svg
+            class="w-6 h-6 text-white"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.8V8.2l6.4 3.8-6.4 3.8Z"/>
+          </svg>
+        </div>
+
+        <h1 class="mt-4 text-xl font-bold tracking-tight text-slate-900">
+          FlowTube
+        </h1>
+
+        <p class="text-sm text-slate-500 mt-1">
+          YouTube Management Platform
+        </p>
+
+      </div>
+
+
+      <!-- Card -->
+      <div
+        class="bg-white border border-slate-200
+               rounded-2xl shadow-xl shadow-slate-900/[0.04]
+               p-7 sm:p-8"
+      >
+
+        <!-- Heading -->
+        <div class="mb-7">
+
+          <p class="text-sm font-medium text-red-600 mb-2">
+            Welcome back
+          </p>
+
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">
+            Sign in to your account
+          </h2>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Enter your email and password to continue.
+          </p>
+
+        </div>
+
+
+        <!-- ======================================
+             LOGIN FORM
+        ======================================= -->
+
+        <form id="loginForm" class="space-y-5">
+
+          <!-- Email -->
+          <div>
+
+            <label
+              for="email"
+              class="block text-sm font-medium text-slate-700 mb-2"
+            >
+              Email Id
+            </label>
+
+            <div class="relative">
+
+              <svg
+                class="absolute left-4 top-1/2
+                       -translate-y-1/2
+                       w-5 h-5 text-slate-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  d="M3 7.5 12 13l9-5.5M4 19h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z"
+                />
+              </svg>
+
+              <input
+                id="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+                class="w-full h-12 rounded-xl
+                       border border-slate-200
+                       bg-slate-50
+                       pl-12 pr-4
+                       text-sm text-slate-900
+                       placeholder:text-slate-400
+                       outline-none
+                       transition
+                       focus:bg-white
+                       focus:border-red-500
+                       focus:ring-4
+                       focus:ring-red-500/10"
+              />
+
+            </div>
+
+          </div>
+
+
+          <!-- Password -->
+          <div>
+
+            <div class="flex items-center justify-between mb-2">
+
+              <label
+                for="password"
+                class="text-sm font-medium text-slate-700"
+              >
+                Password
+              </label>
+
+              <!-- <button
+                type="button"
+                class="text-xs font-medium
+                       text-red-600 hover:text-red-700"
+              >
+                Forgot password?
+              </button> -->
+
+            </div>
+
+
+            <div class="relative">
+
+              <svg
+                class="absolute left-4 top-1/2
+                       -translate-y-1/2
+                       w-5 h-5 text-slate-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  d="M7 10V7a5 5 0 0 1 10 0v3m-9 0h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"
+                />
+              </svg>
+
+
+              <input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+                class="w-full h-12 rounded-xl
+                       border border-slate-200
+                       bg-slate-50
+                       pl-12 pr-12
+                       text-sm text-slate-900
+                       placeholder:text-slate-400
+                       outline-none
+                       transition
+                       focus:bg-white
+                       focus:border-red-500
+                       focus:ring-4
+                       focus:ring-red-500/10"
+              />
+
+
+              <!-- Toggle Password -->
+              <button
+                type="button"
+                id="togglePassword"
+                class="absolute right-4 top-1/2
+                       -translate-y-1/2
+                       text-slate-400
+                       hover:text-slate-600
+                       transition"
+              >
+
+                <svg
+                  id="eyeIcon"
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.7"
+                    d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                  />
+
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="2.5"
+                    stroke-width="1.7"
+                  />
+                </svg>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- Remember Me -->
+          <div class="flex items-center">
+
+            <label class="flex items-center gap-2 cursor-pointer">
+
+              <input
+                id="rememberMe"
+                type="checkbox"
+                class="w-4 h-4
+                       rounded
+                       border-slate-300
+                       text-red-600
+                       focus:ring-red-500"
+              />
+
+              <span class="text-sm text-slate-500">
+                Remember me
+              </span>
+
+            </label>
+
+          </div>
+
+
+          <!-- Error Message -->
+          <div
+            id="errorMessage"
+            class="hidden rounded-xl
+                   border border-red-200
+                   bg-red-50
+                   px-4 py-3
+                   text-sm text-red-600"
+          >
+            Invalid email or password.
+          </div>
+
+
+          <!-- Submit -->
+          <button
+            id="loginButton"
+            type="submit"
+            class="w-full h-12
+                   rounded-xl
+                   bg-slate-950
+                   hover:bg-slate-800
+                   active:bg-slate-900
+                   text-white
+                   font-semibold
+                   text-sm
+                   transition
+                   shadow-lg
+                   shadow-slate-950/10
+                   flex items-center
+                   justify-center
+                   gap-2"
+          >
+
+            <span id="loginText">
+              Sign in
+            </span>
+
+            <svg
+              id="loginLoader"
+              class="hidden animate-spin w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              />
+
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4Z"
+              />
+
+            </svg>
+
+          </button>
+
+        </form>
+
+
+        <!-- Security -->
+        <div
+          class="mt-7 pt-6
+                 border-t border-slate-100
+                 flex items-center
+                 justify-center gap-2"
+        >
+
+          <svg
+            class="w-4 h-4 text-emerald-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              d="M12 3 5 6v5c0 4.5 2.9 8.4 7 10 4.1-1.6 7-5.5 7-10V6l-7-3Z"
+            />
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              d="m9 12 2 2 4-4"
+            />
+          </svg>
+
+          <span class="text-xs text-slate-400">
+            Secure authentication
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- Footer -->
+      <p class="text-center text-xs text-slate-400 mt-6">
+        © 2026 FlowTube. All rights reserved.
+      </p>
+
+    </div>
+
+  </main>
+
+
+  <!-- ==========================================
+       JAVASCRIPT
+  =========================================== -->
+
+  <script>
+
+    // ==========================================
+    // Password Visibility
+    // ==========================================
+
+    const passwordInput =
+      document.getElementById("password");
+
+    const togglePassword =
+      document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", () => {
+
+      const visible =
+        passwordInput.type === "text";
+
+      passwordInput.type =
+        visible ? "password" : "text";
+
+    });
+
+
+    // ==========================================
+    // Login
+    // ==========================================
+
+    const loginForm =
+      document.getElementById("loginForm");
+
+    const loginButton =
+      document.getElementById("loginButton");
+
+    const loginText =
+      document.getElementById("loginText");
+
+    const loginLoader =
+      document.getElementById("loginLoader");
+
+    const errorMessage =
+      document.getElementById("errorMessage");
+
+
+    loginForm.addEventListener("submit", async (event) => {
+
+      event.preventDefault();
+
+      errorMessage.classList.add("hidden");
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      const rememberMe =
+        document.getElementById("rememberMe").checked;
+
+
+      if (!email || !password) {
+        return;
+      }
+
+
+      // Loading state
+
+      loginButton.disabled = true;
+
+      loginButton.classList.add(
+        "opacity-70",
+        "cursor-not-allowed"
+      );
+
+      loginText.textContent = "Signing in...";
+
+      loginLoader.classList.remove("hidden");
+
+
+      try {
+
+        /*
+        ==========================================
+        CONNECT YOUR EXPRESS API HERE
+        ==========================================
+
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          credentials: "include",
+
+          body: JSON.stringify({
+            email,
+            password,
+            rememberMe
+          })
+        });
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+          throw new Error(
+            data.message || "Login failed"
+          );
+        }
+
+
+        window.location.href = "/dashboard";
+        */
+
+
+        // Demo only
+        await new Promise(resolve =>
+          setTimeout(resolve, 1000)
+        );
+
+        console.log({
+          email,
+          password,
+          rememberMe
+        });
+
+        // Example:
+        // window.location.href = "/dashboard";
+
+
+      } catch (error) {
+
+        errorMessage.textContent =
+          error.message || "Invalid email or password.";
+
+        errorMessage.classList.remove("hidden");
+
+      } finally {
+
+        loginButton.disabled = false;
+
+        loginButton.classList.remove(
+          "opacity-70",
+          "cursor-not-allowed"
+        );
+
+        loginText.textContent = "Sign in";
+
+        loginLoader.classList.add("hidden");
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>

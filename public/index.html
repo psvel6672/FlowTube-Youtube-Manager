@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>TubeFlow - Youtube Manager</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Material Symbols -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              youtube: "#FF0000",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      .material-symbols-rounded {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+
+      .modal-backdrop {
+        backdrop-filter: blur(5px);
+      }
+
+      .progress-stripes {
+        background-image: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.18) 25%,
+          transparent 25%,
+          transparent 50%,
+          rgba(255, 255, 255, 0.18) 50%,
+          rgba(255, 255, 255, 0.18) 75%,
+          transparent 75%
+        );
+
+        background-size: 24px 24px;
+        animation: progressMove 1s linear infinite;
+      }
+
+      @keyframes progressMove {
+        from {
+          background-position: 0 0;
+        }
+
+        to {
+          background-position: 24px 0;
+        }
+      }
+
+      .modal-open {
+        overflow: hidden;
+      }
+
+      .video-editor-card {
+        transition: all 0.2s ease;
+      }
+
+      .video-editor-card:hover {
+        border-color: #d1d5db;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-[#f7f7f8] text-gray-900">
+    <!-- =========================================================
+     HEADER
+========================================================= -->
+
+    <header
+      class="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur"
+    >
+      <div
+        class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm"
+          >
+            <span class="material-symbols-rounded"> play_arrow </span>
+          </div>
+
+          <div>
+            <h1 class="text-base font-bold">TubeFlow</h1>
+
+            <p class="hidden text-xs text-gray-500 sm:block">
+              Youtube Manager
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div
+            id="headerConnection"
+            class="hidden items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-500 sm:flex"
+          >
+            <span class="h-2 w-2 rounded-full bg-gray-400"></span>
+            Not connected
+          </div>
+
+          <button
+            onclick="openTokenModal()"
+            class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+          >
+            <span class="material-symbols-rounded text-[19px]"> settings </span>
+
+            <span class="hidden sm:inline"> Configure </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================
+     MAIN
+========================================================= -->
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div
+        class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"
+      >
+        <div>
+          <p class="mb-2 text-sm font-medium text-red-600">Dashboard</p>
+
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">
+            YouTube Uploads
+          </h2>
+
+          <p class="mt-2 max-w-xl text-sm text-gray-500">
+            Manage your YouTube connection and upload multiple videos from one
+            place.
+          </p>
+        </div>
+
+        <button
+          onclick="openUploadModal()"
+          class="flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-[.98]"
+        >
+          <span class="material-symbols-rounded"> cloud_upload </span>
+
+          Upload Videos
+        </button>
+      </div>
+
+      <!-- =========================================================
+       STAT CARDS
+  ========================================================= -->
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Total uploads</p>
+
+              <p id="totalUploads" class="mt-3 text-3xl font-bold">0</p>
+            </div>
+
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
+            >
+              <span class="material-symbols-rounded"> video_library </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Successful</p>
+
+              <p
+                id="successfulUploads"
+                class="mt-3 text-3xl font-bold text-green-600"
+              >
+                0
+              </p>
+            </div>
+
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-600"
+            >
+              <span class="material-symbols-rounded"> check_circle </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Failed</p>
+
+              <p
+                id="failedUploads"
+                class="mt-3 text-3xl font-bold text-red-600"
+              >
+                0
+              </p>
+            </div>
+
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600"
+            >
+              <span class="material-symbols-rounded"> error </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">YouTube</p>
+
+              <p
+                id="youtubeStatus"
+                class="mt-3 text-lg font-bold text-gray-500"
+              >
+                Not connected
+              </p>
+            </div>
+
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600"
+            >
+              <span class="material-symbols-rounded"> account_circle </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+       RECENT UPLOADS
+  ========================================================= -->
+
+      <section
+        class="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+      >
+        <div
+          class="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <h3 class="font-semibold">Recent uploads</h3>
+
+            <p class="mt-1 text-xs text-gray-500">
+              Your latest video upload activity.
+            </p>
+          </div>
+
+          <button
+            onclick="openUploadModal()"
+            class="flex items-center justify-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+          >
+            <span class="material-symbols-rounded text-[17px]"> add </span>
+
+            New upload
+          </button>
+        </div>
+
+        <div id="recentUploads"></div>
+        
+      </section>
+
+      <div class="mt-6 text-center">
+          <p class="text-xs text-gray-400">TubeFlow - YouTube Manager</p>
+        </div>
+    </main>
+
+    <!-- =========================================================
+     TOKEN CONFIGURATION MODAL
+========================================================= -->
+
+    <div
+      id="tokenModal"
+      class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+    >
+      <div
+        class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+      >
+        <div
+          class="flex items-center justify-between border-b border-gray-200 px-6 py-5"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600"
+            >
+              <span class="material-symbols-rounded"> key </span>
+            </div>
+
+            <div>
+              <h3 class="font-semibold">YouTube Configuration</h3>
+
+              <p class="text-xs text-gray-500">
+                Manage your YouTube authorization
+              </p>
+            </div>
+          </div>
+
+          <button
+            onclick="closeTokenModal()"
+            class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+          >
+            <span class="material-symbols-rounded"> close </span>
+          </button>
+        </div>
+
+        <div class="space-y-5 p-6">
+          <div class="rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center gap-3">
+              <div
+                id="tokenStatusIcon"
+                class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-500"
+              >
+                <span class="material-symbols-rounded"> link_off </span>
+              </div>
+
+              <div>
+                <p id="tokenStatusTitle" class="text-sm font-semibold">
+                  Not connected
+                </p>
+
+                <p
+                  id="tokenStatusDescription"
+                  class="mt-1 text-xs text-gray-500"
+                >
+                  Connect your YouTube account to upload videos.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="modalChannel" class="hidden rounded-xl bg-gray-50 p-4">
+            <div class="flex items-center gap-3">
+              <img
+                id="modalChannelImage"
+                src=""
+                class="h-12 w-12 rounded-full object-cover"
+                alt=""
+              />
+
+              <div class="min-w-0">
+                <p id="modalChannelName" class="truncate text-sm font-semibold">
+                  -
+                </p>
+
+                <p
+                  id="modalChannelId"
+                  class="mt-1 truncate text-xs text-gray-500"
+                >
+                  -
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="mb-2 text-sm font-semibold">Required permissions</p>
+
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
+                <span class="material-symbols-rounded text-green-600">
+                  check_circle
+                </span>
+
+                <div>
+                  <p class="text-xs font-medium">YouTube Upload</p>
+
+                  <p class="text-[11px] text-gray-500">
+                    Manage your YouTube videos
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
+                <span class="material-symbols-rounded text-green-600">
+                  check_circle
+                </span>
+
+                <div>
+                  <p class="text-xs font-medium">YouTube Readonly</p>
+
+                  <p class="text-[11px] text-gray-500">
+                    View your YouTube account and channel
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tokenMessage" class="hidden rounded-xl p-3 text-sm"></div>
+        </div>
+
+        <div
+          class="flex flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4 sm:flex-row sm:justify-end"
+        >
+          <button
+            onclick="closeTokenModal()"
+            class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Close
+          </button>
+
+          <button
+            onclick="connectYouTube()"
+            class="flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+          >
+            <span class="material-symbols-rounded text-[19px]"> refresh </span>
+
+            Connect / Reauthorize
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+     UPLOAD MODAL
+========================================================= -->
+
+    <div
+      id="uploadModal"
+      class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-5"
+    >
+      <div
+        class="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+      >
+        <!-- =====================================================
+         UPLOAD HEADER
+    ====================================================== -->
+
+        <div
+          class="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4 sm:px-6 sm:py-5"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600"
+            >
+              <span class="material-symbols-rounded"> cloud_upload </span>
+            </div>
+
+            <div>
+              <h3 class="font-semibold">Upload videos</h3>
+
+              <p class="text-xs text-gray-500">
+                Configure each video before uploading
+              </p>
+            </div>
+          </div>
+
+          <button
+            onclick="closeUploadModal()"
+            class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+          >
+            <span class="material-symbols-rounded"> close </span>
+          </button>
+        </div>
+
+        <!-- =====================================================
+         UPLOAD BODY
+    ====================================================== -->
+
+        <div class="overflow-y-auto p-5 sm:p-6">
+          <!-- File picker -->
+
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <div>
+                <label class="block text-sm font-semibold"> Video files </label>
+
+                <p class="mt-1 text-xs text-gray-500">
+                  Add multiple videos and configure each one individually.
+                </p>
+              </div>
+
+              <span
+                id="fileCount"
+                class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500"
+              >
+                0 videos
+              </span>
+            </div>
+
+            <input
+              id="uploadFiles"
+              type="file"
+              accept="video/*"
+              multiple
+              class="hidden"
+            />
+
+            <div
+              id="uploadDropZone"
+              onclick="document.getElementById('uploadFiles').click()"
+              class="cursor-pointer rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center transition hover:border-red-300 hover:bg-red-50/30"
+            >
+              <div
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600"
+              >
+                <span class="material-symbols-rounded text-[27px]">
+                  video_call
+                </span>
+              </div>
+
+              <p class="mt-3 text-sm font-semibold">Select multiple videos</p>
+
+              <p class="mt-1 text-xs text-gray-500">
+                Click here or drag and drop your video files
+              </p>
+            </div>
+          </div>
+
+          <!-- ===================================================
+           PER VIDEO SETTINGS
+      ==================================================== -->
+
+          <div id="videoEditors" class="mt-6 space-y-4">
+            <!-- JS inserts video cards here -->
+          </div>
+
+          <!-- ===================================================
+           UPLOAD QUEUE
+      ==================================================== -->
+
+          <div id="uploadQueue" class="mt-6 hidden">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold">Upload queue</p>
+
+                <p class="mt-1 text-xs text-gray-500">
+                  Videos are uploaded one at a time.
+                </p>
+              </div>
+
+              <span
+                id="queueProgress"
+                class="text-xs font-semibold text-gray-500"
+              >
+                0 / 0
+              </span>
+            </div>
+
+            <div id="queueList" class="space-y-2"></div>
+          </div>
+
+          <!-- Message -->
+
+          <div
+            id="uploadModalMessage"
+            class="mt-5 hidden rounded-xl p-3 text-sm"
+          ></div>
+        </div>
+
+        <!-- =====================================================
+         UPLOAD FOOTER
+    ====================================================== -->
+
+        <div
+          class="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-5 py-4 sm:flex-row sm:justify-between sm:px-6"
+        >
+          <div class="flex items-center">
+            <p id="uploadSummary" class="text-xs text-gray-500">
+              No videos selected
+            </p>
+          </div>
+
+          <div class="flex flex-col-reverse gap-2 sm:flex-row">
+            <button
+              onclick="closeUploadModal()"
+              class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Close
+            </button>
+
+            <button
+              id="startUploadButton"
+              onclick="startUploadQueue()"
+              disabled
+              class="flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span class="material-symbols-rounded text-[19px]"> upload </span>
+
+              Start Upload
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+     TOAST
+========================================================= -->
+
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-5 right-5 z-[60] translate-y-4 opacity-0 transition-all duration-300"
+    >
+      <div
+        class="flex items-center gap-3 rounded-xl bg-gray-900 px-4 py-3 text-sm font-medium text-white shadow-xl"
+      >
+        <span id="toastIcon" class="material-symbols-rounded"> info </span>
+
+        <span id="toastText"> Message </span>
+      </div>
+    </div>
+
+    <script>
+      /*
+       * ==========================================================
+       * CONFIGURATION
+       * ==========================================================
+       */
+
+      const API_BASE_URL = "/youtube";
+
+      /*
+       * ==========================================================
+       * STATE
+       * ==========================================================
+       *
+       * Each selected video is now an object:
+       *
+       * {
+       *   id,
+       *   file,
+       *   title,
+       *   description,
+       *   privacy
+       * }
+       *
+       */
+
+      let selectedVideos = [];
+
+      let uploadRunning = false;
+
+      let activities = JSON.parse(
+        localStorage.getItem("youtube_upload_activity") || "[]",
+      );
+
+      /*
+       * ==========================================================
+       * MODALS
+       * ==========================================================
+       */
+
+      function openTokenModal() {
+        document.getElementById("tokenModal").classList.remove("hidden");
+
+        document.getElementById("tokenModal").classList.add("flex");
+
+        document.body.classList.add("modal-open");
+      }
+
+      function closeTokenModal() {
+        document.getElementById("tokenModal").classList.add("hidden");
+
+        document.getElementById("tokenModal").classList.remove("flex");
+
+        document.body.classList.remove("modal-open");
+      }
+
+      function openUploadModal() {
+
+        const getCheckAccountStatus = document.getElementById("youtubeStatus").textContent;
+
+        if(getCheckAccountStatus === "Not connected"){
+          alert("Please complete the youtube auth activities.");
+          return;
+        }
+
+        document.getElementById("uploadModal").classList.remove("hidden");
+
+        document.getElementById("uploadModal").classList.add("flex");
+
+        document.body.classList.add("modal-open");
+      }
+
+      function closeUploadModal() {
+        if (uploadRunning) {
+          showToast("Uploads are still running.", "cloud_upload");
+          return;
+        }
+
+        document.getElementById("uploadModal").classList.add("hidden");
+        document.getElementById("uploadModal").classList.remove("flex");
+        document.body.classList.remove("modal-open");
+
+        window.location.href = "/"
+      }
+
+      /*
+       * Backdrop
+       */
+
+      document
+        .getElementById("tokenModal")
+        .addEventListener("click", (event) => {
+          if (event.target === event.currentTarget) {
+            closeTokenModal();
+          }
+        });
+
+      document
+        .getElementById("uploadModal")
+        .addEventListener("click", (event) => {
+          if (event.target === event.currentTarget) {
+            closeUploadModal();
+          }
+        });
+
+      /*
+       * ESC
+       */
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") {
+          return;
+        }
+
+        if (!uploadRunning) {
+          closeTokenModal();
+          closeUploadModal();
+        }
+      });
+
+      /*
+       * ==========================================================
+       * YOUTUBE AUTH
+       * ==========================================================
+       */
+
+      function connectYouTube() {
+        window.location.href = API_BASE_URL + "/auth";
+      }
+
+      /*
+       * ==========================================================
+       * CHANNEL INFO
+       * ==========================================================
+       */
+
+      async function loadChannelInfo() {
+        try {
+          const response = await fetch(API_BASE_URL + "/get_channel_info", {
+            credentials: "include",
+          });
+
+          if (!response.ok) {
+            throw new Error("Not connected");
+          }
+
+          const result = await response.json();
+
+          const channel =
+            result.channel || result.data?.channel || result.data || result;
+
+          const title =
+            channel.name || channel.snippet?.title || "YouTube Channel";
+
+          const channelId = channel.id || channel.channelId || "";
+
+          const thumbnail =
+            channel.thumbnail ||
+            channel.snippet?.thumbnails?.medium?.url ||
+            channel.snippet?.thumbnails?.default?.url ||
+            "";
+
+          document.getElementById("youtubeStatus").textContent = "Connected";
+
+          document.getElementById("youtubeStatus").className =
+            "mt-3 text-lg font-bold text-green-600";
+
+          const header = document.getElementById("headerConnection");
+
+          header.innerHTML = `
+      <span class="h-2 w-2 rounded-full bg-green-500"></span>
+      Connected
+    `;
+
+          header.className =
+            "hidden items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 sm:flex";
+
+          document.getElementById("tokenStatusIcon").innerHTML = `
+      <span class="material-symbols-rounded">
+        check_circle
+      </span>
+    `;
+
+          document.getElementById("tokenStatusIcon").className =
+            "flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600";
+
+          document.getElementById("tokenStatusTitle").textContent =
+            "YouTube connected";
+
+          document.getElementById("tokenStatusDescription").textContent =
+            "Your account is authorized and ready to upload.";
+
+          document.getElementById("modalChannel").classList.remove("hidden");
+
+          document.getElementById("modalChannelName").textContent = title;
+
+          document.getElementById("modalChannelId").textContent = channelId;
+
+          if (thumbnail) {
+            document.getElementById("modalChannelImage").src = thumbnail;
+          }
+        } catch (error) {
+          document.getElementById("youtubeStatus").textContent =
+            "Not connected";
+
+          document.getElementById("youtubeStatus").className =
+            "mt-3 text-lg font-bold text-gray-500";
+
+          const header = document.getElementById("headerConnection");
+
+          header.innerHTML = `
+      <span class="h-2 w-2 rounded-full bg-gray-400"></span>
+      Not connected
+    `;
+
+          header.className =
+            "hidden items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-500 sm:flex";
+
+          document.getElementById("tokenStatusTitle").textContent =
+            "Not connected";
+
+          document.getElementById("tokenStatusDescription").textContent =
+            "Connect your YouTube account to upload videos.";
+        }
+      }
+
+      /*
+       * ==========================================================
+       * FILE SELECTION
+       * ==========================================================
+       */
+
+      const uploadFiles = document.getElementById("uploadFiles");
+
+      uploadFiles.addEventListener("change", () => {
+        addFiles(Array.from(uploadFiles.files));
+
+        /*
+         * Reset the input so the same file can
+         * be selected again after removal.
+         */
+
+        uploadFiles.value = "";
+      });
+
+      /*
+       * Drag/drop
+       */
+
+      const uploadDropZone = document.getElementById("uploadDropZone");
+
+      uploadDropZone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+
+        uploadDropZone.classList.add("border-red-400", "bg-red-50");
+      });
+
+      uploadDropZone.addEventListener("dragleave", () => {
+        uploadDropZone.classList.remove("border-red-400", "bg-red-50");
+      });
+
+      uploadDropZone.addEventListener("drop", (event) => {
+        event.preventDefault();
+
+        uploadDropZone.classList.remove("border-red-400", "bg-red-50");
+
+        const files = Array.from(event.dataTransfer.files).filter((file) =>
+          file.type.startsWith("video/"),
+        );
+
+        addFiles(files);
+      });
+
+      /*
+       * ==========================================================
+       * ADD FILES
+       * ==========================================================
+       */
+
+      function addFiles(files) {
+        for (const file of files) {
+          const alreadyExists = selectedVideos.some(
+            (item) =>
+              item.file.name === file.name && item.file.size === file.size,
+          );
+
+          if (alreadyExists) {
+            continue;
+          }
+
+          selectedVideos.push({
+            id: crypto.randomUUID
+              ? crypto.randomUUID()
+              : Date.now() + "-" + Math.random(),
+
+            file,
+
+            title: removeExtension(file.name),
+
+            description: "",
+
+            privacy: "private",
+          });
+        }
+
+        renderVideoEditors();
+
+        updateUploadSummary();
+      }
+
+      /*
+       * ==========================================================
+       * REMOVE FILE
+       * ==========================================================
+       */
+
+      function removeVideo(index) {
+        if (uploadRunning) {
+          showToast("Cannot remove videos while uploading.", "lock");
+
+          return;
+        }
+
+        selectedVideos.splice(index, 1);
+
+        renderVideoEditors();
+
+        updateUploadSummary();
+      }
+
+      /*
+       * ==========================================================
+       * VIDEO METADATA UPDATE
+       * ==========================================================
+       */
+
+      function updateVideoTitle(index, value) {
+        if (!selectedVideos[index]) {
+          return;
+        }
+
+        selectedVideos[index].title = value;
+      }
+
+      function updateVideoDescription(index, value) {
+        if (!selectedVideos[index]) {
+          return;
+        }
+
+        selectedVideos[index].description = value;
+      }
+
+      function updateVideoPrivacy(index, value) {
+        if (!selectedVideos[index]) {
+          return;
+        }
+
+        selectedVideos[index].privacy = value;
+      }
+
+      /*
+       * ==========================================================
+       * RENDER VIDEO EDITORS
+       * ==========================================================
+       */
+
+      function renderVideoEditors() {
+        const container = document.getElementById("videoEditors");
+
+        if (!selectedVideos.length) {
+          container.innerHTML = `
+
+      <div class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-5 py-8 text-center">
+
+        <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm">
+
+          <span class="material-symbols-rounded">
+            video_library
+          </span>
+
+        </div>
+
+        <p class="mt-3 text-sm font-semibold text-gray-600">
+          No videos selected
+        </p>
+
+        <p class="mt-1 text-xs text-gray-400">
+          Select one or more videos above to configure their upload settings.
+        </p>
+
+      </div>
+
+    `;
+
+          document.getElementById("startUploadButton").disabled = true;
+
+          return;
+        }
+
+        document.getElementById("startUploadButton").disabled = uploadRunning;
+
+        container.innerHTML = selectedVideos
+          .map((video, index) => {
+            const file = video.file;
+
+            return `
+
+            <div
+              class="video-editor-card overflow-hidden rounded-2xl border border-gray-200 bg-white"
+            >
+
+              <!-- Video card header -->
+
+              <div class="flex items-center gap-3 border-b border-gray-100 bg-gray-50/70 px-4 py-3">
+
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+
+                  <span class="material-symbols-rounded">
+                    movie
+                  </span>
+
+                </div>
+
+
+                <div class="min-w-0 flex-1">
+
+                  <p class="truncate text-sm font-semibold text-gray-800">
+                    ${escapeHtml(file.name)}
+                  </p>
+
+                  <p class="mt-0.5 text-[11px] text-gray-400">
+                    ${formatBytes(file.size)}
+                  </p>
+
+                </div>
+
+
+                <span class="hidden rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-gray-500 sm:inline-flex">
+                  Video ${index + 1}
+                </span>
+
+
+                <button
+                  type="button"
+                  onclick="removeVideo(${index})"
+                  class="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600"
+                  ${uploadRunning ? "disabled" : ""}
+                >
+
+                  <span class="material-symbols-rounded text-[19px]">
+                    delete
+                  </span>
+
+                </button>
+
+              </div>
+
+
+              <!-- Metadata -->
+
+              <div class="space-y-4 p-4">
+
+                <!-- Title -->
+
+                <div>
+
+                  <label
+                    class="mb-2 block text-xs font-semibold text-gray-700"
+                  >
+                    Title
+                  </label>
+
+                  <input
+                    type="text"
+                    maxlength="100"
+                    value="${escapeAttribute(video.title)}"
+                    oninput="updateVideoTitle(${index}, this.value)"
+                    placeholder="Enter video title"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                    ${uploadRunning ? "disabled" : ""}
+                  />
+
+                  <p class="mt-1 text-[11px] text-gray-400">
+                    Maximum 100 characters.
+                  </p>
+
+                </div>
+
+
+                <!-- Description -->
+
+                <div>
+
+                  <div class="mb-2 flex items-center justify-between">
+
+                    <label
+                      class="block text-xs font-semibold text-gray-700"
+                    >
+                      Description
+                    </label>
+
+                    <span
+                      id="descriptionCount-${index}"
+                      class="text-[10px] text-gray-400"
+                    >
+                      ${video.description.length} / 5000
+                    </span>
+
+                  </div>
+
+                  <textarea
+                    rows="4"
+                    maxlength="5000"
+                    oninput="updateVideoDescription(${index}, this.value); updateDescriptionCounter(${index}, this.value)"
+                    placeholder="Enter description for this video..."
+                    class="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                    ${uploadRunning ? "disabled" : ""}
+                  >${escapeHtml(video.description)}</textarea>
+
+                </div>
+
+
+                <!-- Privacy -->
+
+                <div>
+
+                  <label
+                    class="mb-2 block text-xs font-semibold text-gray-700"
+                  >
+                    Visibility
+                  </label>
+
+                  <div class="grid grid-cols-3 gap-2">
+
+                    <!-- Private -->
+
+                    <label
+                      class="cursor-pointer"
+                    >
+
+                      <input
+                        type="radio"
+                        name="privacy-${video.id}"
+                        value="private"
+                        class="peer hidden"
+                        ${video.privacy === "private" ? "checked" : ""}
+                        onchange="updateVideoPrivacy(${index}, 'private')"
+                        ${uploadRunning ? "disabled" : ""}
+                      />
+
+                      <div class="rounded-xl border border-gray-200 bg-white px-3 py-3 text-center transition peer-checked:border-red-500 peer-checked:bg-red-50">
+
+                        <span class="material-symbols-rounded text-[19px] text-gray-500 peer-checked:text-red-600">
+                          lock
+                        </span>
+
+                        <p class="mt-1 text-[11px] font-semibold text-gray-700">
+                          Private
+                        </p>
+
+                      </div>
+
+                    </label>
+
+
+                    <!-- Unlisted -->
+
+                    <label
+                      class="cursor-pointer"
+                    >
+
+                      <input
+                        type="radio"
+                        name="privacy-${video.id}"
+                        value="unlisted"
+                        class="peer hidden"
+                        ${video.privacy === "unlisted" ? "checked" : ""}
+                        onchange="updateVideoPrivacy(${index}, 'unlisted')"
+                        ${uploadRunning ? "disabled" : ""}
+                      />
+
+                      <div class="rounded-xl border border-gray-200 bg-white px-3 py-3 text-center transition peer-checked:border-red-500 peer-checked:bg-red-50">
+
+                        <span class="material-symbols-rounded text-[19px] text-gray-500">
+                          link
+                        </span>
+
+                        <p class="mt-1 text-[11px] font-semibold text-gray-700">
+                          Unlisted
+                        </p>
+
+                      </div>
+
+                    </label>
+
+                    <!-- Public -->
+
+                    <label
+                      class="cursor-pointer"
+                    >
+
+                      <input
+                        type="radio"
+                        name="privacy-${video.id}"
+                        value="public"
+                        class="peer hidden"
+                        ${video.privacy === "public" ? "checked" : ""}
+                        onchange="updateVideoPrivacy(${index}, 'public')"
+                        ${uploadRunning ? "disabled" : ""}
+                      />
+
+                      <div class="rounded-xl border border-gray-200 bg-white px-3 py-3 text-center transition peer-checked:border-red-500 peer-checked:bg-red-50">
+
+                        <span class="material-symbols-rounded text-[19px] text-gray-500">
+                          public
+                        </span>
+
+                        <p class="mt-1 text-[11px] font-semibold text-gray-700">
+                          Public
+                        </p>
+
+                      </div>
+
+                    </label>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          `;
+          })
+          .join("");
+
+        updateUploadSummary();
+      }
+
+      /*
+       * ==========================================================
+       * DESCRIPTION COUNTER
+       * ==========================================================
+       */
+
+      function updateDescriptionCounter(index, value) {
+        const counter = document.getElementById(`descriptionCount-${index}`);
+
+        if (counter) {
+          counter.textContent = `${value.length} / 5000`;
+        }
+      }
+
+      /*
+       * ==========================================================
+       * SUMMARY
+       * ==========================================================
+       */
+
+      function updateUploadSummary() {
+        const count = selectedVideos.length;
+
+        document.getElementById("fileCount").textContent = `${count} ${
+          count === 1 ? "video" : "videos"
+        }`;
+
+        document.getElementById("uploadSummary").textContent = count
+          ? `${count} ${count === 1 ? "video" : "videos"} ready to upload`
+          : "No videos selected";
+
+        document.getElementById("startUploadButton").disabled =
+          count === 0 || uploadRunning;
+      }
+
+      /*
+       * ==========================================================
+       * UPLOAD QUEUE
+       * ==========================================================
+       */
+
+      async function startUploadQueue() {
+        if (uploadRunning) {
+          return;
+        }
+
+        if (!selectedVideos.length) {
+          showModalMessage("Please select at least one video.", "error");
+
+          return;
+        }
+
+        /*
+         * Make sure titles exist.
+         */
+
+        selectedVideos.forEach((video) => {
+          if (!video.title.trim()) {
+            video.title = removeExtension(video.file.name);
+          }
+        });
+
+        uploadRunning = true;
+
+        document.getElementById("startUploadButton").disabled = true;
+
+        document.getElementById("uploadQueue").classList.remove("hidden");
+
+        renderQueue(selectedVideos);
+
+        /*
+         * Prevent editing metadata while uploads
+         * are running.
+         */
+
+        renderVideoEditors();
+
+        let completed = 0;
+
+        /*
+         * Upload sequentially.
+         *
+         * Backend:
+         *
+         * multer.single("file")
+         *
+         * therefore we intentionally send
+         * one video per request.
+         */
+
+        for (let i = 0; i < selectedVideos.length; i++) {
+          const video = selectedVideos[i];
+
+          updateQueueItem(i, "Uploading");
+
+          const activityId = Date.now() + "-" + i + "-" + Math.random();
+
+          addActivity({
+            id: activityId,
+            title: video.title,
+            status: "Uploading",
+            time: new Date().toLocaleString(),
+            videoId: null,
+          });
+
+          try {
+            const result = await uploadSingleVideo({
+              video,
+              queueIndex: i,
+            });
+
+            updateQueueItem(i, "Success");
+
+            updateActivity(activityId, {
+              status: "Success",
+              videoId: result.videoId,
+            });
+          } catch (error) {
+            updateQueueItem(i, "Failed", error.message);
+
+            updateActivity(activityId, {
+              status: "Failed",
+            });
+          }
+
+          completed++;
+
+          document.getElementById("queueProgress").textContent =
+            `${completed} / ${selectedVideos.length}`;
+        }
+
+        await renderVideoEditors();
+        await renderActivities();
+        showModalMessage("Upload queue completed.", "success");
+        showToast("Upload queue completed", "check_circle");
+        uploadRunning = false;
+        document.getElementById("startUploadButton").innerText = "Completed";
+        // document.getElementById("startUploadButton").disabled = false;
+      }
+
+      /*
+       * ==========================================================
+       * SINGLE VIDEO UPLOAD
+       * ==========================================================
+       */
+
+      function uploadSingleVideo({ video, queueIndex }) {
+
+        const getCurTime = new Date();
+        getCurTime.setUTCHours(getCurTime.getUTCHours() + 6);
+
+        return new Promise((resolve, reject) => {
+          const formData = new FormData();
+
+          /*
+           * File
+           */
+
+          formData.append("file", video.file);
+
+          /*
+           * Per-video metadata
+           */
+
+          formData.append("title", video.title.trim());
+          formData.append("description", video.description);
+          formData.append("privacyStatus", video.privacy);
+          formData.append("publishAt", getCurTime.toISOString());
+
+          const xhr = new XMLHttpRequest();
+
+          xhr.open("POST", API_BASE_URL + "/upload", true);
+
+          xhr.withCredentials = true;
+
+          /*
+           * Upload progress
+           */
+
+          xhr.upload.addEventListener("progress", (event) => {
+            if (!event.lengthComputable) {
+              return;
+            }
+
+            const percent = Math.round((event.loaded / event.total) * 100);
+
+            updateQueueProgress(queueIndex, percent);
+          });
+
+          /*
+           * Response
+           */
+
+          xhr.onload = () => {
+            let response = null;
+
+            try {
+              response = JSON.parse(xhr.responseText);
+            } catch {
+              response = null;
+            }
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+              const videoId =
+                response?.videoId ||
+                response?.id ||
+                response?.data?.videoId ||
+                response?.data?.id ||
+                response?.video?.id ||
+                null;
+
+              resolve({
+                videoId,
+              });
+            } else {
+              reject(
+                new Error(
+                  response?.message || response?.error || "Upload failed.",
+                ),
+              );
+            }
+          };
+
+          /*
+           * Network error
+           */
+
+          xhr.onerror = () => {
+            reject(new Error("Network error."));
+          };
+
+          /*
+           * Timeout
+           */
+
+          xhr.ontimeout = () => {
+            reject(new Error("Upload request timed out."));
+          };
+
+          /*
+           * Send
+           */
+
+          xhr.send(formData);
+        });
+      }
+
+      /*
+       * ==========================================================
+       * QUEUE UI
+       * ==========================================================
+       */
+
+      function renderQueue(videos) {
+        const queue = document.getElementById("queueList");
+
+        document.getElementById("queueProgress").textContent =
+          `0 / ${videos.length}`;
+
+        queue.innerHTML = videos
+          .map(
+            (video, index) => `
+
+          <div
+            id="queue-${index}"
+            class="rounded-xl border border-gray-200 bg-white p-3"
+          >
+
+            <div class="flex items-center gap-3">
+
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100">
+
+                <span class="material-symbols-rounded text-gray-500">
+                  movie
+                </span>
+
+              </div>
+
+
+              <div class="min-w-0 flex-1">
+
+                <p class="truncate text-xs font-semibold">
+                  ${escapeHtml(video.title)}
+                </p>
+
+                <p class="mt-0.5 truncate text-[10px] text-gray-400">
+                  ${escapeHtml(video.file.name)}
+                </p>
+
+
+                <div class="mt-2 flex items-center gap-2">
+
+                  <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+
+                    <div
+                      id="queue-progress-${index}"
+                      class="h-full w-0 rounded-full bg-red-600 transition-all"
+                    ></div>
+
+                  </div>
+
+                  <span
+                    id="queue-percent-${index}"
+                    class="w-8 text-right text-[10px] text-gray-400"
+                  >
+                    0%
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <span
+                id="queue-status-${index}"
+                class="shrink-0 rounded-full bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-500"
+              >
+                Waiting
+              </span>
+
+            </div>
+
+          </div>
+
+        `,
+          )
+          .join("");
+      }
+
+      /*
+       * ==========================================================
+       * QUEUE PROGRESS
+       * ==========================================================
+       */
+
+      function updateQueueProgress(index, percent) {
+        const bar = document.getElementById(`queue-progress-${index}`);
+
+        const label = document.getElementById(`queue-percent-${index}`);
+
+        if (bar) {
+          bar.style.width = percent + "%";
+        }
+
+        if (label) {
+          label.textContent = percent + "%";
+        }
+      }
+
+      /*
+       * ==========================================================
+       * QUEUE STATUS
+       * ==========================================================
+       */
+
+      function updateQueueItem(index, status, errorMessage = "") {
+        const statusElement = document.getElementById(`queue-status-${index}`);
+
+        if (!statusElement) {
+          return;
+        }
+
+        if (status === "Uploading") {
+          statusElement.className =
+            "shrink-0 rounded-full bg-yellow-50 px-2 py-1 text-[10px] font-semibold text-yellow-700";
+
+          statusElement.textContent = "Uploading";
+        }
+
+        if (status === "Success") {
+          updateQueueProgress(index, 100);
+
+          statusElement.className =
+            "shrink-0 rounded-full bg-green-50 px-2 py-1 text-[10px] font-semibold text-green-700";
+
+          statusElement.textContent = "Success";
+        }
+
+        if (status === "Failed") {
+          statusElement.className =
+            "shrink-0 rounded-full bg-red-50 px-2 py-1 text-[10px] font-semibold text-red-700";
+
+          statusElement.textContent = "Failed";
+
+          if (errorMessage) {
+            const item = document.getElementById(`queue-${index}`);
+
+            if (item) {
+              item.title = errorMessage;
+            }
+          }
+        }
+      }
+
+      /*
+       * ==========================================================
+       * ACTIVITIES
+       * ==========================================================
+       */
+
+      function saveActivities() {
+        localStorage.setItem(
+          "youtube_upload_activity",
+          JSON.stringify(activities),
+        );
+      }
+
+      function addActivity(activity) {
+        activities.unshift(activity);
+
+        activities = activities.slice(0, 50);
+
+        saveActivities();
+
+        renderActivities();
+      }
+
+      function updateActivity(id, updates) {
+        const activity = activities.find((item) => item.id === id);
+
+        if (!activity) {
+          return;
+        }
+
+        Object.assign(activity, updates);
+
+        saveActivities();
+
+        renderActivities();
+      }
+
+      /*
+       * ==========================================================
+       * RENDER ACTIVITIES
+       * ==========================================================
+       */
+
+      function renderActivities() {
+        updateStatistics();
+
+        const container = document.getElementById("recentUploads");
+
+        if (!activities.length) {
+          container.innerHTML = `
+
+      <div class="px-6 py-14 text-center">
+
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+
+          <span class="material-symbols-rounded">
+            video_library
+          </span>
+
+        </div>
+
+        <p class="mt-3 text-sm font-semibold text-gray-700">
+          No recent uploads
+        </p>
+
+        <p class="mt-1 text-xs text-gray-400">
+          Your uploads will appear here.
+        </p>
+
+      </div>
+
+    `;
+
+          return;
+        }
+
+        const recent = activities.slice(0, 10);
+
+        container.innerHTML = recent
+          .map((activity) => {
+            let statusHtml = `
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-yellow-50 px-2.5 py-1 text-[10px] font-semibold text-yellow-700">
+
+              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-yellow-500"></span>
+
+              Uploading
+
+            </span>
+          `;
+
+            if (activity.status === "Success") {
+              statusHtml = `
+              <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700">
+
+                <span class="material-symbols-rounded text-[13px]">
+                  check_circle
+                </span>
+
+                Success
+
+              </span>
+            `;
+            }
+
+            if (activity.status === "Failed") {
+              statusHtml = `
+              <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-semibold text-red-700">
+
+                <span class="material-symbols-rounded text-[13px]">
+                  error
+                </span>
+
+                Failed
+
+              </span>
+            `;
+            }
+
+            const videoLink = activity.videoId
+              ? `
+                <a
+                  href="https://www.youtube.com/watch?v=${encodeURIComponent(activity.videoId)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-red-600 hover:underline"
+                >
+
+                  Watch on YouTube
+
+                  <span class="material-symbols-rounded text-[13px]">
+                    open_in_new
+                  </span>
+
+                </a>
+              `
+              : "";
+
+            return `
+
+            <div class="flex items-center gap-4 px-6 py-4 transition hover:bg-gray-50">
+
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500">
+
+                <span class="material-symbols-rounded">
+                  movie
+                </span>
+
+              </div>
+
+
+              <div class="min-w-0 flex-1">
+
+                <p class="truncate text-sm font-semibold text-gray-800">
+                  ${escapeHtml(activity.title)}
+                </p>
+
+                <p class="mt-1 text-xs text-gray-400">
+                  ${escapeHtml(activity.time)}
+                </p>
+
+                ${videoLink}
+
+              </div>
+
+
+              <div class="shrink-0">
+                ${statusHtml}
+              </div>
+
+            </div>
+
+          `;
+          })
+          .join("");
+      }
+
+      /*
+       * ==========================================================
+       * STATISTICS
+       * ==========================================================
+       */
+
+      function updateStatistics() {
+        const total = activities.length;
+
+        const success = activities.filter(
+          (item) => item.status === "Success",
+        ).length;
+
+        const failed = activities.filter(
+          (item) => item.status === "Failed",
+        ).length;
+
+        document.getElementById("totalUploads").textContent = total;
+
+        document.getElementById("successfulUploads").textContent = success;
+
+        document.getElementById("failedUploads").textContent = failed;
+      }
+
+      /*
+       * ==========================================================
+       * MESSAGES
+       * ==========================================================
+       */
+
+      function showModalMessage(message, type) {
+        const element = document.getElementById("uploadModalMessage");
+
+        element.classList.remove(
+          "hidden",
+          "bg-green-50",
+          "text-green-700",
+          "bg-red-50",
+          "text-red-700",
+        );
+
+        if (type === "success") {
+          element.classList.add("bg-green-50", "text-green-700");
+        } else {
+          element.classList.add("bg-red-50", "text-red-700");
+        }
+
+        element.textContent = message;
+      }
+
+      /*
+       * ==========================================================
+       * TOAST
+       * ==========================================================
+       */
+
+      let toastTimer;
+
+      function showToast(message, icon = "info") {
+        const toast = document.getElementById("toast");
+
+        document.getElementById("toastText").textContent = message;
+
+        document.getElementById("toastIcon").textContent = icon;
+
+        toast.classList.remove("translate-y-4", "opacity-0");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+          toast.classList.add("translate-y-4", "opacity-0");
+        }, 3500);
+      }
+
+      /*
+       * ==========================================================
+       * HELPERS
+       * ==========================================================
+       */
+
+      function formatBytes(bytes) {
+        if (!bytes) {
+          return "0 Bytes";
+        }
+
+        const units = ["Bytes", "KB", "MB", "GB", "TB"];
+
+        const index = Math.floor(Math.log(bytes) / Math.log(1024));
+
+        return (
+          parseFloat((bytes / Math.pow(1024, index)).toFixed(2)) +
+          " " +
+          units[index]
+        );
+      }
+
+      function removeExtension(filename) {
+        return filename.replace(/\.[^/.]+$/, "");
+      }
+
+      /*
+       * Escape HTML when inserting text.
+       */
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      /*
+       * Escape attribute values.
+       */
+
+      function escapeAttribute(value) {
+        return escapeHtml(value);
+      }
+
+      /*
+       * ==========================================================
+       * INITIALIZATION
+       * ==========================================================
+       */
+
+      renderActivities();
+
+      renderVideoEditors();
+
+      loadChannelInfo();
+    </script>
+  </body>
+</html>
