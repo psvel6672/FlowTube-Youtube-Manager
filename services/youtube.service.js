@@ -42,16 +42,10 @@ class YouTubeService {
     // console.log(`# channel DATA : ${JSON.stringify(channel)}`);
 
     return {
-      id: "YOUTUBE_CHANNEL_ID",
-      name: "YOUTUBE_CHANNEL_NAME",
-      thumbnail: "https://ajeetchaulagain.com/static/7cb4af597964b0911fe71cb2f8148d64/8d565/express-js.webp",
+      id: channel.id,
+      name: channel.snippet.title,
+      thumbnail: channel.snippet.thumbnails?.default?.url,
     };
-
-    // return {
-    //   id: channel.id,
-    //   name: channel.snippet.title,
-    //   thumbnail: channel.snippet.thumbnails?.default?.url,
-    // };
   }
 
   // ------------------------------------------
